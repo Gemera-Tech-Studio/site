@@ -21,7 +21,7 @@ _TODO (operator): client, deliverables, budget/ticket size, deadline (deadlines 
 _TODO: decided per DECISIONS.md once the spec exists (GTS builds on Citadel by default)._
 
 - GitHub: `Workhorse-Studio/the GTS site` (private)
-- Devstation: `whs` (workspace `/home/va/workspace`, mirroring the Mac folder `Repositories/WHS/`); director: `director-whs`
+- Devstation: `whs` (workspace `/home/va/workspace`, mirroring the Mac folders `Repositories/GTS/` and, for legacy, `Repositories/WHS/`); director: `director-gts`
 - GCP project: _none yet_
 
 ## Workflows and Memory
@@ -45,7 +45,7 @@ where "A" is for addition, "M" is for modification and "D" is for deletion
 ```
 - Update _dev/test_status.md if any test status changed
 - Commit working code only. Do not commit if build or tests fail.
-- `WHS/` itself is not a git repo. Each WHS project (e.g. `the GTS site`) is its own repo; commit there.
+- `GTS/` itself is not a git repo. Each GTS project (e.g. `site`) is its own repo; commit there.
 4. If you need more context, refer to the `docs` folder for the technical blueprint of the system. Or search for documentation online. Never use third-party APIs in the codebase without grounding evidence of its actual existence. Prompt the user for guidance when not confident. Provide enough context in the prompt to the user so the user does not have to search through the logs, feature file, diffs, etc to answer.
 5. If you cannot complete the task despite user prompts for guidance, write why in CURRENT_TASK.md and stop cleanly, with enough context to pick up later on without having to re-analyse for context gathering later.
 

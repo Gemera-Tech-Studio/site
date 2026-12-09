@@ -120,7 +120,7 @@ args    = ["-y", "@yawlabs/fetch-mcp"]
 # Point at your project root.
 [mcp_servers.git]
 command = "npx"
-args    = ["-y", "@modelcontextprotocol/server-git", "--repository", "/home/va/workspace/Oneboard"]
+args    = ["-y", "@modelcontextprotocol/server-git", "--repository", "/home/va/workspace/GTS/site"]
 
 # Filesystem — explicit file read/write/list with path-scoped access.
 # Redundant with danger-full-access shell, but gives the agent a structured
@@ -129,7 +129,7 @@ args    = ["-y", "@modelcontextprotocol/server-git", "--repository", "/home/va/w
 command = "npx"
 args    = [
     "-y", "@modelcontextprotocol/server-filesystem",
-    "/home/va/workspace/Oneboard",    # project root — only this tree is accessible
+    "/home/va/workspace/GTS/site",    # project root — only this tree is accessible
 ]
 
 
