@@ -1,0 +1,143 @@
+# ── Core behaviour ────────────────────────────────────────────────────────────
+# "never" = fully autonomous; Codex never asks for approval.
+# Combined with danger-full-access, this means the agent runs completely
+# unattended. Only use this because we have git for rollback.
+approval_policy         = "never"
+sandbox_mode            = "danger-full-access"
+model                   = "gpt-5.4"
+model_reasoning_effort  = "high"
+# ── Agent concurrency ─────────────────────────────────────────────────────────
+# Lower to 3 if you notice memory pressure during Go/Flutter builds.
+[agents]
+max_threads = 3
+max_depth   = 1
+
+# ── Sandbox network ───────────────────────────────────────────────────────────
+[sandbox_workspace_write]
+network_access = true
+
+# ── Allow rules ───────────────────────────────────────────────────────────────
+# These are belt-and-suspenders with approval_policy = "never",
+# but serve as documentation of what the agent is expected to run.
+[rules]
+prefix_rules = [
+    # Version control
+    { pattern = [{ token = "git" }],           decision = "allow" },
+
+    # Go toolchain
+    { pattern = [{ token = "go" }],            decision = "allow" },
+    { pattern = [{ token = "gopls" }],         decision = "allow" },
+
+    # Flutter / Dart
+    { pattern = [{ token = "flutter" }],       decision = "allow" },
+    { pattern = [{ token = "dart" }],          decision = "allow" },
+
+    # Infrastructure
+    { pattern = [{ token = "terraform" }],     decision = "allow" },
+    { pattern = [{ token = "kubectl" }],       decision = "allow" },
+    { pattern = [{ token = "helm" }],          decision = "allow" },
+    { pattern = [{ token = "k9s" }],           decision = "allow" },
+    { pattern = [{ token = "gcloud" }],        decision = "allow" },
+
+    # Proto / codegen
+    { pattern = [{ token = "buf" }],           decision = "allow" },
+    { pattern = [{ token = "protoc" }],        decision = "allow" },
+
+    # Containers
+    { pattern = [{ token = "docker" }],        decision = "allow" },
+
+    # Node / package management
+    { pattern = [{ token = "npm" }],           decision = "allow" },
+    { pattern = [{ token = "npx" }],           decision = "allow" },
+    { pattern = [{ token = "node" }],          decision = "allow" },
+
+    # System utilities (safe set)
+    { pattern = [{ token = "cat" }],           decision = "allow" },
+    { pattern = [{ token = "ls" }],            decision = "allow" },
+    { pattern = [{ token = "find" }],          decision = "allow" },
+    { pattern = [{ token = "grep" }],          decision = "allow" },
+    { pattern = [{ token = "rg" }],            decision = "allow" },
+    { pattern = [{ token = "mkdir" }],         decision = "allow" },
+    { pattern = [{ token = "cp" }],            decision = "allow" },
+    { pattern = [{ token = "mv" }],            decision = "allow" },
+    { pattern = [{ token = "curl" }],          decision = "allow" },
+    { pattern = [{ token = "jq" }],            decision = "allow" },
+    { pattern = [{ token = "make" }],          decision = "allow" },
+]
+
+# =============================================================================
+# MCP SERVERS
+# Pre-installed globally via npm during initial_setup.sh, so `npx -y` is
+# fast (no download on first use). Commands marked [NEEDS ENV VAR] require
+# the relevant key in ~/.env.
+# =============================================================================
+
+# ── Already in your config ───────────────────────────────────────────────────
+
+# Dart language server — completions, analysis, go-to-def for .dart files
+[mcp_servers.dart]
+command = "dart"
+args    = ["mcp-server"]
+
+# Chrome DevTools — interact with a running Chrome instance (useful for
+# inspecting Flutter web previews from the port-forward gateway in v0.7)
+[mcp_servers.chrome-devtools]
+command = "npx"
+args    = ["-y", "chrome-devtools-mcp@latest"]
+
+# ── New: context & reasoning ─────────────────────────────────────────────────
+
+# Persistent memory across Codex sessions.
+# Critical for a project this long — the agent remembers: architecture
+# decisions, what's been implemented, current task, known bugs.
+# The knowledge graph is stored in ~/.codex/memory/ by default.
+[mcp_servers.memory]
+command = "npx"
+args    = ["-y", "@modelcontextprotocol/server-memory"]
+
+# Multi-step reasoning for complex tasks (sync protocol, billing pipeline, etc.)
+# Tells the agent to think step-by-step before acting — reduces bad diffs.
+[mcp_servers.sequential-thinking]
+command = "npx"
+args    = ["-y", "@modelcontextprotocol/server-sequential-thinking"]
+
+# ── New: documentation & web ─────────────────────────────────────────────────
+
+# HTTP fetch — lets the agent look up:
+# - GCP/Terraform provider docs (registry.terraform.io)
+# - Go pkg.go.dev documentation
+# - Kubernetes API reference (kubernetes.io/docs)
+# - buf.build schema registry
+# Far better than the agent guessing API signatures from training data.
+[mcp_servers.fetch]
+command = "npx"
+args    = ["-y", "@yawlabs/fetch-mcp"]
+
+# ── New: repository & project management ─────────────────────────────────────
+
+# Local git — richer git operations beyond what prefix_rules shell out to.
+# Good for: log, diff, blame, stash, cherry-pick in agentic flows.
+# Point at your project root.
+[mcp_servers.git]
+command = "npx"
+args    = ["-y", "@modelcontextprotocol/server-git", "--repository", "/home/va/workspace/Oneboard"]
+
+# Filesystem — explicit file read/write/list with path-scoped access.
+# Redundant with danger-full-access shell, but gives the agent a structured
+# API that's faster for "read this file, edit that line" micro-tasks.
+[mcp_servers.filesystem]
+command = "npx"
+args    = [
+    "-y", "@modelcontextprotocol/server-filesystem",
+    "/home/va/workspace/Oneboard",    # project root — only this tree is accessible
+]
+
+
+# Kubernetes — structured kubectl operations (get pods, describe, logs, apply).
+# More reliable than the agent constructing raw kubectl commands for complex
+# queries like "get all pods in cortado-workspaces that are not Running".
+# [mcp_servers.kubernetes]
+# command = "npx"
+# args    = ["-y", "@mcp-get/mcp-server-kubernetes"]
+# env     = { KUBECONFIG = "/home/${USER}/.kube/config" }
+

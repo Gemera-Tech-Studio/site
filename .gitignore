@@ -1,0 +1,17 @@
+# Secrets and local noise
+.env
+.env.*
+*.swp
+.DS_Store
+*-debug.log
+.claude/settings.local.json
+
+# Terraform
+.terraform/
+*.tfstate
+*.tfstate.*
+
+# Dependencies and build output
+.dart_tool/
+build/
+node_modules/
