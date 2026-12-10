@@ -5,5 +5,8 @@ moves to `DECISIONS.md` — question and answer together — and leaves here.
 
 ## Open questions
 
-- **O1 — Spec.** What is the GTS site (audience, pages, offer and pricing, deadline)? Nothing is built until this is answered.
-- **O2 — Stack and GCP project.** Build on Citadel (default for GTS) or standalone? Which GCP project hosts it?
+- **O2 — GCP project id.** Which project hosts the site? Put it in `.firebaserc` and `infra/terraform/terraform.tfvars` (README → DEPLOY).
+- **O3 — Prices and plan contents.** SOLO / GROWTH / SCALE prices and inclusions (`plans` in `lib/src/content.dart`).
+- **O4 — Page copy.** Pricing intro, Contact intro, About and Solutions sections (all `TODO(operator)` in `content.dart`). Optionally a promised response time.
+- **O5 — Dashboard video.** The video file or URL for the home dashboard panel (`SiteMedia.dashboardVideo`).
+- **O6 — Domain.** Custom domain(s) for Hosting (`domains` in `terraform.tfvars`) and where its DNS lives.
