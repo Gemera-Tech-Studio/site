@@ -1,0 +1,3 @@
+# Copy to terraform.tfvars and fill in. No secrets belong here.
+project = "TODO-gts-project-id"
+# domains = ["gemera.example", "www.gemera.example"]
