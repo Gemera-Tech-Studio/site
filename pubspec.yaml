@@ -1,0 +1,37 @@
+name: gts_site
+description: "Gemera Tech Studio public website."
+publish_to: 'none'
+version: 1.0.0+1
+
+environment:
+  sdk: ^3.12.0
+
+dependencies:
+  flutter:
+    sdk: flutter
+  flutter_riverpod: ^3.4.3
+  flutter_web_plugins:
+    sdk: flutter
+  go_router: ^18.0.2
+  http: ^1.6.0
+  video_player: ^2.10.0
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^6.0.0
+
+flutter:
+  uses-material-design: true
+
+  fonts:
+    - family: TitilliumWeb
+      fonts:
+        - asset: assets/fonts/TitilliumWeb-Light.ttf
+          weight: 300
+        - asset: assets/fonts/TitilliumWeb-Regular.ttf
+          weight: 400
+        - asset: assets/fonts/TitilliumWeb-SemiBold.ttf
+          weight: 600
+        - asset: assets/fonts/TitilliumWeb-Bold.ttf
+          weight: 700
