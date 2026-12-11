@@ -73,33 +73,46 @@ service rate-limits 5 requests per address per 10 minutes per instance.
 
 ## DEPLOY
 
-Nothing has been created in the cloud yet. One-time setup, in order:
+**Live** (project `gemera-core`, region `us-central1`):
 
-1. **Create the GCP project** and add Firebase to it (console). Note the
-   project id, then link billing (Cloud Run and Cloud Build need it).
-2. **Put the project id in** `.firebaserc` (replace `TODO-gts-project-id`) and
-   copy `infra/terraform/terraform.tfvars.example` to `terraform.tfvars`
-   with the same id (that file is gitignored).
-3. **Authenticate:** `gcloud auth login`, `gcloud auth application-default login`,
-   `firebase login`.
-4. **Terraform state bucket** (once):
-   `GTS_PROJECT=<id> infra/terraform/bootstrap_state.sh`
-5. **Infrastructure** (APIs, Firestore, Artifact Registry, IAM):
+- Site: https://gemera-core.web.app (also https://gemera-core.firebaseapp.com)
+- API: `https://gemera-core.web.app/api/enquiries` → Cloud Run `enquiries`
+- Enquiries: Firestore `(default)` → collection `enquiries` (Firebase console)
+
+Everything is in the repo: the project id is in `.firebaserc` and
+`infra/terraform/terraform.tfvars`; the deployed image digest is pinned in
+`infra/terraform/images.auto.tfvars`. Identity: gcloud's active account and
+its application-default credentials (`gcloud auth login`,
+`gcloud auth application-default login`); any project Owner works. The
+Firebase CLI's own `firebase login` is **not** used (see step 5).
+
+From a fresh checkout, in order (all idempotent):
+
+1. **State bucket** (the one resource made by script, not Terraform):
+   `GTS_PROJECT=gemera-core infra/terraform/bootstrap_state.sh`
+2. **Infrastructure** (APIs, Firestore, Artifact Registry, service accounts):
    ```sh
    cd infra/terraform
-   terraform init -backend-config="bucket=<id>-tfstate"
+   terraform init -backend-config="bucket=gemera-core-tfstate"
    terraform apply
    ```
-6. **Enquiries service** (Cloud Build → pinned digest → Cloud Run, public
-   invoker): `GTS_PROJECT=<id> infra/terraform/deploy_enquiries.sh`
-7. **Site + Firestore rules:**
-   ```sh
-   flutter build web --release
-   firebase deploy --only hosting,firestore
-   ```
-8. **Custom domain** (when chosen): set `domains = ["<apex>", "www.<apex>"]` in
+3. **Enquiries service** — Cloud Build (as the `builder` SA,
+   `cloudbuild_enquiries.yaml`) → digest pinned in `images.auto.tfvars` →
+   `terraform apply` (Cloud Run, min 0 / max 2 instances, 1 vCPU / 256 MiB,
+   public invoker): `GTS_PROJECT=gemera-core infra/terraform/deploy_enquiries.sh`.
+   Commit the updated `images.auto.tfvars`.
+4. **Build the site:** `flutter build web --release`
+5. **Hosting + Firestore rules:** `infra/firebase_deploy.sh`
+   (default `--only=hosting,firestore`). It runs the Firebase CLI with an
+   empty config dir so it uses the gcloud application-default credentials
+   instead of whichever account `firebase login` holds.
+6. **Custom domain** (when chosen): set `domains = ["<apex>", "www.<apex>"]` in
    `terraform.tfvars`, `terraform apply`, then add the records from
    `terraform output required_dns` at the DNS registrar.
 
 No secrets are needed anywhere: the service reaches Firestore with its own
 service account (`enquiries`, `roles/datastore.user`).
+
+Monthly cost at current traffic: ~SGD 0–1 (Cloud Run scales to zero; Hosting,
+Firestore, Cloud Build and Artifact Registry within free tiers; Artifact
+Registry keeps 10 images and drops ones older than 30 days).

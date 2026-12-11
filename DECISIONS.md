@@ -36,3 +36,23 @@ Answered questions, recorded with their answers for future reference.
   classes, not freezed: they are compile-time constants with no copy/JSON need.
 - **Copy:** no response-time promise and no prices were invented; both are
   `TODO(operator)`.
+
+## 11/12/26 — Deploy to gemera-core (brief from director-gts)
+
+- **O2 answered — GCP project:** `gemera-core` (number 902118996625), owned for
+  now by the operator's account, to be transferred to the GTS account later.
+  Only the project id is in the repo (`.firebaserc`, `terraform.tfvars`, now
+  committed); nothing account-specific.
+- **Region:** stays `us-central1` (already chosen in the repo; Firestore,
+  Cloud Run, Artifact Registry and the state bucket colocated).
+- **Cloud Build identity:** a Terraform-managed `builder` SA (Artifact
+  Registry writer, log writer, object viewer) passed by `deploy_enquiries.sh`,
+  instead of the Compute Engine default SA (absent until the Compute API is
+  enabled, and over-privileged). Logs: Cloud Logging only
+  (`cloudbuild_enquiries.yaml`); source goes to the gcloud-created
+  `gemera-core_us-central1_cloudbuild` bucket.
+- **Firebase CLI identity:** `infra/firebase_deploy.sh` runs it with an empty
+  config dir so it uses gcloud ADC, never the machine's `firebase login`
+  account.
+- **Default Hosting site** (`gemera-core.web.app`) until a domain is chosen
+  (O6); `domains.tf` stays ready with `domains = []`.

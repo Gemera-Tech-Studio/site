@@ -11,4 +11,4 @@ Updated 11/12/26.
 | Backend Firestore store | `firebase emulators:exec --only firestore --project demo-enquiries 'dart test --tags emulator'` | not run (needs emulator) |
 | Terraform | `terraform validate` | valid |
 | Browser E2E (local, stub API) | Playwright | email capture posts `{email, source: gts-home}` and shows success |
-| Prod E2E | — | not run (not deployed) |
+| Prod E2E (11/12/26) | curl + Playwright on gemera-core.web.app | email + contact via /api/enquiries → 201, in Firestore; UI email capture → success; invalid → 400; limit → 429 |

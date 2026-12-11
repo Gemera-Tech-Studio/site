@@ -22,7 +22,7 @@ _TODO: decided per DECISIONS.md once the spec exists (GTS builds on Citadel by d
 
 - GitHub: `Workhorse-Studio/the GTS site` (private)
 - Devstation: `whs` (workspace `/home/va/workspace`, mirroring the Mac folders `Repositories/GTS/` and, for legacy, `Repositories/WHS/`); director: `director-gts`
-- GCP project: _none yet_
+- GCP project: `gemera-core` (live: https://gemera-core.web.app)
 
 ## Workflows and Memory
 
@@ -86,7 +86,7 @@ Do the following cycle:
 ## Language notes
 - Dart: use freezed for all data classes, Riverpod for state management. Use MCP for static analysis
 
-GCP project ID: _none yet_ (add here once the GTS site has one)
+GCP project ID: `gemera-core` (number 902118996625; region us-central1)
 - Default zone: us-central1-a
 - Default region: us-central1
 
