@@ -22,3 +22,17 @@
 - A infra/terraform/
 - M README.md
 - M .gitignore
+
+11/12/26 11:10 [FEAT] (b488f91, 08ce62a) `dev-pro-large` Deployed the GTS site to GCP project gemera-core (brief from director-gts): state bucket via bootstrap script; Terraform applied APIs (+firebaserules, iam), Firestore (default) us-central1, Artifact Registry, enquiries SA, and a new dedicated Cloud Build `builder` SA (Compute default SA doesn't exist without the Compute API); enquiries image built by Cloud Build with Cloud-Logging-only config, pinned by digest, Cloud Run min 0/max 2; Hosting + Firestore rules deployed through a new ADC-based Firebase deploy script (machine's firebase login is another account). Prod E2E: curl email + contact via hosted rewrite → 201 and in Firestore, browser UI email capture → success, invalid inputs 400, limiter 429; test docs deleted. Found that the public Cloud Run URL lets a spoofed X-Forwarded-For bypass the rate limiter (O7). Live: https://gemera-core.web.app.
+- M .firebaserc
+- M .gitignore
+- A infra/firebase_deploy.sh
+- A infra/terraform/cloudbuild_enquiries.yaml
+- M infra/terraform/deploy_enquiries.sh
+- A infra/terraform/images.auto.tfvars
+- M infra/terraform/main.tf
+- A infra/terraform/terraform.tfvars
+- M README.md
+- M DECISIONS.md
+- M DECISIONS_NEEDED.md
+- M AGENTS.md
