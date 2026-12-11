@@ -52,7 +52,9 @@ resource "google_project_service" "apis" {
     "artifactregistry.googleapis.com",
     "cloudbuild.googleapis.com",
     "firebasehosting.googleapis.com",
+    "firebaserules.googleapis.com",
     "firestore.googleapis.com",
+    "iam.googleapis.com",
     "run.googleapis.com",
   ])
   service            = each.value
@@ -98,11 +100,17 @@ resource "google_artifact_registry_repository" "services" {
   depends_on = [google_project_service.apis]
 }
 
-# Cloud Build runs as the Compute Engine default service account in new
-# projects; it needs to push images and write build logs.
-data "google_project" "this" {}
+# Cloud Build runs as its own service account (passed by deploy_enquiries.sh),
+# not the Compute Engine default one: that only exists once the Compute API
+# is enabled, and it carries broad Editor rights. This one can push images,
+# read its uploaded source and write build logs, nothing else.
+resource "google_service_account" "builder" {
+  account_id   = "builder"
+  display_name = "Cloud Build (GTS site)"
+  description  = "Runs Cloud Build for the GTS site's service images."
+}
 
-resource "google_project_iam_member" "build_pushes_images" {
+resource "google_project_iam_member" "builder" {
   for_each = toset([
     "roles/artifactregistry.writer",
     "roles/logging.logWriter",
@@ -110,5 +118,9 @@ resource "google_project_iam_member" "build_pushes_images" {
   ])
   project = var.project
   role    = each.value
-  member  = "serviceAccount:${data.google_project.this.number}-compute@developer.gserviceaccount.com"
+  member  = "serviceAccount:${google_service_account.builder.email}"
+}
+
+output "builder_service_account" {
+  value = google_service_account.builder.id
 }

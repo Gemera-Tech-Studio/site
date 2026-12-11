@@ -25,5 +25,3 @@ node_modules/
 _dev/screenshots/
 _dev/reference/
 
-# Terraform inputs with the project id are per-operator
-infra/terraform/terraform.tfvars

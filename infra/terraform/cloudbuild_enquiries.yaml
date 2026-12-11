@@ -1,0 +1,8 @@
+# Cloud Build config for the enquiries image (used by deploy_enquiries.sh).
+# Logs go to Cloud Logging only, so the builder SA needs no logs bucket.
+steps:
+  - name: gcr.io/cloud-builders/docker
+    args: ["build", "-t", "$_IMAGE", "."]
+images: ["$_IMAGE"]
+options:
+  logging: CLOUD_LOGGING_ONLY
