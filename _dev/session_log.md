@@ -36,3 +36,8 @@
 - M DECISIONS.md
 - M DECISIONS_NEEDED.md
 - M AGENTS.md
+
+26/12/26 14:00 [FEAT] `director-gts` The Firebase deploy runs as the deploy account va-ds-whs, not as whoever is signed in. Reads tried live; no deployment made.
+- A infra/firebase_as.sh
+- M infra/firebase_deploy.sh
+- M README.md

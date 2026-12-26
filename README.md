@@ -81,10 +81,11 @@ service rate-limits 5 requests per address per 10 minutes per instance.
 
 Everything is in the repo: the project id is in `.firebaserc` and
 `infra/terraform/terraform.tfvars`; the deployed image digest is pinned in
-`infra/terraform/images.auto.tfvars`. Identity: gcloud's active account and
-its application-default credentials (`gcloud auth login`,
-`gcloud auth application-default login`); any project Owner works. The
-Firebase CLI's own `firebase login` is **not** used (see step 5).
+`infra/terraform/images.auto.tfvars`. Identity: GTS's deploy account,
+`va-ds-whs@vral-altos.iam.gserviceaccount.com`, which the Firebase scripts impersonate
+from the gcloud application-default login. For gcloud and Terraform set
+`CLOUDSDK_AUTH_IMPERSONATE_SERVICE_ACCOUNT` and `GOOGLE_IMPERSONATE_SERVICE_ACCOUNT`
+to it. The Firebase CLI's own `firebase login` is **not** used (see step 5).
 
 From a fresh checkout, in order (all idempotent):
 
@@ -103,9 +104,8 @@ From a fresh checkout, in order (all idempotent):
    Commit the updated `images.auto.tfvars`.
 4. **Build the site:** `flutter build web --release`
 5. **Hosting + Firestore rules:** `infra/firebase_deploy.sh`
-   (default `--only=hosting,firestore`). It runs the Firebase CLI with an
-   empty config dir so it uses the gcloud application-default credentials
-   instead of whichever account `firebase login` holds.
+   (default `--only=hosting,firestore`). It runs the Firebase CLI as the
+   deploy account (`infra/firebase_as.sh`), not whichever account is signed in.
 6. **Custom domain** (when chosen): set `domains = ["<apex>", "www.<apex>"]` in
    `terraform.tfvars`, `terraform apply`, then add the records from
    `terraform output required_dns` at the DNS registrar.
